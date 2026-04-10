@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>賺蝕全功能計算模擬器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bar-transition { transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
+            -webkit-appearance: none; margin: 0;
+        }
+        input[type=number] { -moz-appearance: textfield; }
+        .input-active { border-color: #6366f1 !important; background-color: #f8fafc; }
+        .formula-card { transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-2 sm:p-4">
+    <div class="max-w-4xl w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+        
+        <!-- 標題區 -->
+        <div class="bg-indigo-700 p-4 text-center">
+            <h1 class="text-xl font-bold text-white">百分變化：全自動逆向計算模型</h1>
+            <p class="text-indigo-100 text-xs mt-1">輸入任意兩個數值，求得其他未知項</p>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-6">
+            
+            <!-- 四大數值輸入區 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- 成本 -->
+                <div class="bg-slate-50 p-3 rounded-xl border-2 border-transparent" id="container_cost">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">成本 (Cost)</label>
+                    <div class="flex items-center gap-1">
+                        <span class="text-slate-400 font-bold">$</span>
+                        <input type="number" id="input_cost" value="100" step="0.01"
+                               class="w-full bg-transparent text-lg font-bold text-slate-700 outline-none">
+                    </div>
+                </div>
+
+                <!-- 售價 -->
+                <div class="bg-slate-50 p-3 rounded-xl border-2 border-transparent" id="container_price">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">售價 (S.P.)</label>
+                    <div class="flex items-center gap-1">
+                        <span class="text-slate-400 font-bold">$</span>
+                        <input type="number" id="input_price" value="120" step="0.01"
+                               class="w-full bg-transparent text-lg font-bold text-slate-700 outline-none">
+                    </div>
+                </div>
+
+                <!-- 盈利/虧蝕金額 -->
+                <div class="bg-slate-50 p-3 rounded-xl border-2 border-transparent" id="container_amount">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">盈利(+)/虧蝕(-)額</label>
+                    <div class="flex items-center gap-1">
+                        <span class="text-slate-400 font-bold">$</span>
+                        <input type="number" id="input_amount" value="20" step="0.01"
+                               class="w-full bg-transparent text-lg font-bold text-slate-700 outline-none">
+                    </div>
+                </div>
+
+                <!-- 百分率 -->
+                <div class="bg-slate-50 p-3 rounded-xl border-2 border-transparent" id="container_percent">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">百分變化 (%)</label>
+                    <div class="flex items-center gap-1">
+                        <input type="number" id="input_percent" value="20" step="0.1"
+                               class="w-full bg-transparent text-lg font-bold text-indigo-700 outline-none text-right">
+                        <span class="text-indigo-400 font-bold">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 長方棒圖表區 -->
+            <div class="py-4 border-y border-slate-100">
+                <div class="flex justify-between mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    <span>售價長方棒分析</span>
+                    <span id="statusTag" class="text-green-500">盈利狀態</span>
+                </div>
+                <div class="w-full bg-slate-100 h-16 rounded-xl overflow-hidden flex relative shadow-inner border border-slate-200">
+                    <div id="bar_cost" class="bg-slate-400 h-full flex items-center justify-center text-white text-xs font-bold bar-transition shadow-md" style="width: 50%;">成本</div>
+                    <div id="bar_change" class="h-full flex items-center justify-center text-white text-[10px] font-bold bar-transition shadow-md"></div>
+                </div>
+            </div>
+
+            <!-- 公式解析面板 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="formula-card bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+                    <h3 class="text-xs font-bold text-indigo-500 uppercase mb-2">常用基本公式</h3>
+                    <ul class="text-sm space-y-2 font-mono text-indigo-700">
+                        <li>售價 = 成本 + 盈利額</li>
+                        <li>售價 = 成本 × (1 + 盈利百分率)</li>
+                    </ul>
+                </div>
+                <div class="formula-card bg-amber-50 p-4 rounded-xl border border-amber-100">
+                    <h3 class="text-xs font-bold text-amber-500 uppercase mb-2">百分率求法公式</h3>
+                    <div class="p-2 bg-white rounded border border-amber-200 text-center font-bold text-amber-700">
+                        <div class="inline-block text-center align-middle mr-2">
+                            <div class="border-b border-amber-700 pb-0.5">盈利 / 虧蝕額</div>
+                            <div class="pt-0.5">成本</div>
+                        </div>
+                        <span class="align-middle">× 100%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center">
+                <button onclick="resetCalculator()" class="text-xs font-bold text-slate-400 hover:text-indigo-600 transition">重置數據</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const inputs = {
+            cost: document.getElementById('input_cost'),
+            price: document.getElementById('input_price'),
+            amount: document.getElementById('input_amount'),
+            percent: document.getElementById('input_percent')
+        };
+
+        const containers = {
+            cost: document.getElementById('container_cost'),
+            price: document.getElementById('container_price'),
+            amount: document.getElementById('container_amount'),
+            percent: document.getElementById('container_percent')
+        };
+
+        let lastModified = ['cost', 'percent']; // 追蹤最後修改的兩個欄位
+
+        function updateLogic(id) {
+            // 更新修改追蹤
+            if (lastModified[0] !== id) {
+                lastModified = [id, lastModified[0]];
+            }
+
+            // 高亮目前「已知」的兩個欄位
+            Object.keys(containers).forEach(k => {
+                if (lastModified.includes(k)) {
+                    containers[k].classList.add('input-active');
+                } else {
+                    containers[k].classList.remove('input-active');
+                }
+            });
+
+            calculateOthers();
+        }
+
+        function calculateOthers() {
+            let cost = parseFloat(inputs.cost.value) || 0;
+            let price = parseFloat(inputs.price.value) || 0;
+            let amount = parseFloat(inputs.amount.value) || 0;
+            let percent = parseFloat(inputs.percent.value) || 0;
+
+            const known = lastModified;
+
+            // 核心邏輯：根據已知的兩個欄位推算其他兩個
+            if (known.includes('cost') && known.includes('percent')) {
+                amount = cost * (percent / 100);
+                price = cost + amount;
+            } 
+            else if (known.includes('cost') && known.includes('price')) {
+                amount = price - cost;
+                percent = cost !== 0 ? (amount / cost) * 100 : 0;
+            }
+            else if (known.includes('cost') && known.includes('amount')) {
+                price = cost + amount;
+                percent = cost !== 0 ? (amount / cost) * 100 : 0;
+            }
+            else if (known.includes('price') && known.includes('percent')) {
+                cost = price / (1 + percent / 100);
+                amount = price - cost;
+            }
+            else if (known.includes('price') && known.includes('amount')) {
+                cost = price - amount;
+                percent = cost !== 0 ? (amount / cost) * 100 : 0;
+            }
+            else if (known.includes('amount') && known.includes('percent')) {
+                cost = percent !== 0 ? amount / (percent / 100) : 0;
+                price = cost + amount;
+            }
+
+            // 更新顯示值（排除當前正在輸入的欄位，避免游標跳動）
+            if (!known.includes('cost') || document.activeElement !== inputs.cost) inputs.cost.value = cost.toFixed(2);
+            if (!known.includes('price') || document.activeElement !== inputs.price) inputs.price.value = price.toFixed(2);
+            if (!known.includes('amount') || document.activeElement !== inputs.amount) inputs.amount.value = amount.toFixed(2);
+            if (!known.includes('percent') || document.activeElement !== inputs.percent) inputs.percent.value = percent.toFixed(2);
+
+            updateBars(cost, percent);
+        }
+
+        function updateBars(cost, percent) {
+            const barCost = document.getElementById('bar_cost');
+            const barChange = document.getElementById('bar_change');
+            const statusTag = document.getElementById('statusTag');
+
+            const baseWidth = 50; 
+            const changeWidth = (percent / 100) * baseWidth;
+
+            if (percent > 0) {
+                statusTag.innerText = "盈利狀態 (Profit)";
+                statusTag.className = "text-green-500 font-bold";
+                barCost.style.width = baseWidth + '%';
+                barChange.style.width = Math.min(Math.abs(changeWidth), 48) + '%';
+                barChange.className = "h-full bg-green-500 flex items-center justify-center text-white text-[10px] font-bold bar-transition shadow-inner";
+                barChange.innerText = "+" + percent.toFixed(1) + "%";
+            } else if (percent < 0) {
+                statusTag.innerText = "虧蝕狀態 (Loss)";
+                statusTag.className = "text-red-500 font-bold";
+                const remaining = Math.max(0, baseScale = baseWidth + changeWidth);
+                barCost.style.width = remaining + '%';
+                barChange.style.width = Math.abs(changeWidth) + '%';
+                barChange.className = "h-full bg-red-400 flex items-center justify-center text-white text-[10px] font-bold bar-transition shadow-inner";
+                barChange.innerText = percent.toFixed(1) + "%";
+            } else {
+                statusTag.innerText = "保本狀態";
+                statusTag.className = "text-slate-400 font-bold";
+                barCost.style.width = baseWidth + '%';
+                barChange.style.width = '0%';
+                barChange.innerText = "";
+            }
+        }
+
+        function resetCalculator() {
+            inputs.cost.value = 100;
+            inputs.percent.value = 20;
+            lastModified = ['cost', 'percent'];
+            calculateOthers();
+        }
+
+        // 綁定事件
+        Object.keys(inputs).forEach(key => {
+            inputs[key].addEventListener('input', () => updateLogic(key));
+            // 點擊時也視為激活該欄位，方便逆向運算
+            inputs[key].addEventListener('focus', () => {
+                if (lastModified[0] !== key) {
+                    lastModified = [key, lastModified[0]];
+                    updateLogic(key);
+                }
+            });
+        });
+
+        // 初始計算
+        updateLogic('percent');
+    </script>
+</body>
+</html>
